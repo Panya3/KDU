@@ -38,7 +38,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path bin\lib | Out-Null
-          New-Item -ItemType Directory -Force -Path bin\include | Out-Null
+          New-Item -ItemType Directory -Force -Path bin\include\Shared | Out-Null
 
           $tanikazeOut = "Source\Tanikaze\output\${{ env.PLATFORM }}\${{ env.BUILD_CONFIGURATION }}"
           $hamakazeOut = "Source\Hamakaze\output\${{ env.PLATFORM }}\${{ env.BUILD_CONFIGURATION }}"
@@ -55,8 +55,8 @@ jobs:
           Copy-Item "Source\Hamakaze\hamakaze.h" "bin\include\hamakaze.h" -Force
           Copy-Item "Source\Taigei\taigei.h"     "bin\include\taigei.h"   -Force
           Copy-Item "Source\Tanikaze\tanikaze.h" "bin\include\tanikaze.h" -Force
-          Copy-Item "Source\Shared\kdulog.h"     "bin\include\kdulog.h"   -Force
-          Copy-Item "Source\Shared\kdubase.h"    "bin\include\kdubase.h"  -Force
+          Copy-Item "Source\Shared\kdulog.h"     "bin\include\Shared\kdulog.h"   -Force
+          Copy-Item "Source\Shared\kdubase.h"    "bin\include\Shared\kdubase.h"  -Force
 
       - name: Upload KDU static libraries artifact
         uses: actions/upload-artifact@v6

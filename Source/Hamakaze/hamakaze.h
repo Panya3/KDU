@@ -9,7 +9,7 @@
 #pragma once
 
 #include <Windows.h>
-#include "shared/kdulog.h"
+#include "Shared/kdulog.h"
 
 #if defined(__cplusplus)
 extern "C" {

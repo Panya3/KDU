@@ -588,8 +588,10 @@ HINSTANCE KDUProviderLoadDB(
 )
 {
     if (g_KduDbModule == NULL) {
+        if (!KDUProviderValidateDb("TANIKAZE", &gVersion, &gProvTable)) {
+            return NULL;
+        }
         g_KduDbModule = (HINSTANCE)0x12345678;
-        KDUProviderValidateDb("TANIKAZE", &gVersion, &gProvTable);
         gProvTablePtr = &gProvTable;
     }
     return g_KduDbModule;
@@ -878,6 +880,7 @@ PKDU_CONTEXT WINAPI KDUProviderCreate(
     FUNCTION_ENTER_MSG(__FUNCTION__);
 
     do {
+        g_UseLA57 = supIsLA57Enabled();
         providerId = KDUEnsureProviderIdValid(ProviderId);
 
         //
