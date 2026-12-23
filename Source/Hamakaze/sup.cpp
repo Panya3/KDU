@@ -2113,16 +2113,12 @@ extern "C" void KDUSetLogCallback(
     InterlockedExchangePointer(&g_KduLogCallback, (PVOID)callback);
 }
 
-static VOID kduDispatchLog(
-    _In_ KDU_LOG_LEVEL level,
-    _In_ LPCSTR message
+static KDU_LOG_CALLBACK kduGetLogCallback(
+    VOID
 )
 {
-    KDU_LOG_CALLBACK cb = (KDU_LOG_CALLBACK)InterlockedCompareExchangePointer(
+    return (KDU_LOG_CALLBACK)InterlockedCompareExchangePointer(
         &g_KduLogCallback, NULL, NULL);
-    if (cb) {
-        cb(level, message);
-    }
 }
 
 /*
@@ -2138,14 +2134,19 @@ INT kduPrintf(
     ...
 )
 {
+    KDU_LOG_CALLBACK cb = kduGetLogCallback();
+    if (cb == NULL)
+        return 0;
+
     va_list args;
     char buffer[2048];
+    buffer[0] = '\0';
 
     va_start(args, Format);
     int len = vsnprintf_s(buffer, sizeof(buffer), _TRUNCATE, Format, args);
     va_end(args);
 
-    kduDispatchLog(KDU_LOG_INFO, buffer);
+    cb(KDU_LOG_INFO, buffer);
     return len;
 }
 
@@ -2297,9 +2298,14 @@ VOID supPrintfEvent(
     ...
 )
 {
+    KDU_LOG_CALLBACK cb = kduGetLogCallback();
+    if (cb == NULL)
+        return;
+
     KDU_LOG_LEVEL level;
     va_list args;
     char buffer[2048];
+    buffer[0] = '\0';
 
     switch (Event) {
     case kduEventInformation:
@@ -2320,7 +2326,7 @@ VOID supPrintfEvent(
     vsnprintf_s(buffer, sizeof(buffer), _TRUNCATE, Format, args);
     va_end(args);
 
-    kduDispatchLog(level, buffer);
+    cb(level, buffer);
 }
 
 /*

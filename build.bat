@@ -1,5 +1,6 @@
 @echo off
 setlocal enabledelayedexpansion
+pushd "%~dp0"
 
 set "MSBUILD_EXE="
 where msbuild >nul 2>&1
@@ -16,6 +17,7 @@ if %ERRORLEVEL% EQU 0 (
 
 if "!MSBUILD_EXE!"=="" (
     echo [!] MSBuild not found. Install Visual Studio Build Tools or run from a Developer Command Prompt.
+    popd
     exit /b 1
 )
 
@@ -23,21 +25,27 @@ echo [*] Building Bin2C...
 "!MSBUILD_EXE!" Source\Utils\Bin2C\Bin2C.vcxproj /m /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v145 /v:minimal
 if %ERRORLEVEL% NEQ 0 (
     echo [!] Bin2C build failed!
-    exit /b %ERRORLEVEL%
+    set "RC=%ERRORLEVEL%"
+    popd
+    exit /b !RC!
 )
 
 echo [*] Generating embedded provider database...
 Source\Utils\Bin2C\output\x64\Release\Bin2C.exe -i Source\Tanikaze\data\kdu.db -oh Source\Tanikaze\kdu_db_data.h -oc Source\Tanikaze\kdu_db_data.c -a g_KduDbData -s g_KduDbSize
 if %ERRORLEVEL% NEQ 0 (
     echo [!] Database generation failed!
-    exit /b %ERRORLEVEL%
+    set "RC=%ERRORLEVEL%"
+    popd
+    exit /b !RC!
 )
 
 echo [*] Building KDU static libraries...
 "!MSBUILD_EXE!" Source\KDU.sln /m /p:Configuration=Release /p:Platform=x64 /t:Build /p:PlatformToolset=v145 /v:minimal
 if %ERRORLEVEL% NEQ 0 (
     echo [!] KDU build failed!
-    exit /b %ERRORLEVEL%
+    set "RC=%ERRORLEVEL%"
+    popd
+    exit /b !RC!
 )
 
 if not exist bin\include\Shared mkdir bin\include\Shared
@@ -59,3 +67,5 @@ echo Build complete.
 echo Output headers placed in: bin\include
 echo Output libraries placed in: bin\lib
 echo ========================================================
+popd
+exit /b 0
