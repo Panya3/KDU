@@ -2104,12 +2104,33 @@ ULONG supSelectNonPagedPoolTag(
     return ulResult;
 }
 
+static PVOID volatile g_KduLogCallback = NULL;
+
+extern "C" void KDUSetLogCallback(
+    KDU_LOG_CALLBACK callback
+)
+{
+    InterlockedExchangePointer(&g_KduLogCallback, (PVOID)callback);
+}
+
+static VOID kduDispatchLog(
+    _In_ KDU_LOG_LEVEL level,
+    _In_ LPCSTR message
+)
+{
+    KDU_LOG_CALLBACK cb = (KDU_LOG_CALLBACK)InterlockedCompareExchangePointer(
+        &g_KduLogCallback, NULL, NULL);
+    if (cb) {
+        cb(level, message);
+    }
+}
+
 /*
 * kduPrintf
 *
 * Purpose:
 *
-* Redirect console printf_s to external KduLog.
+* Redirect console printf_s to optional runtime KDU log callback.
 *
 */
 INT kduPrintf(
@@ -2124,7 +2145,7 @@ INT kduPrintf(
     int len = vsnprintf_s(buffer, sizeof(buffer), _TRUNCATE, Format, args);
     va_end(args);
 
-    KduLog(KDU_LOG_INFO, "%s", buffer);
+    kduDispatchLog(KDU_LOG_INFO, buffer);
     return len;
 }
 
@@ -2299,7 +2320,7 @@ VOID supPrintfEvent(
     vsnprintf_s(buffer, sizeof(buffer), _TRUNCATE, Format, args);
     va_end(args);
 
-    KduLog(level, "%s", buffer);
+    kduDispatchLog(level, buffer);
 }
 
 /*

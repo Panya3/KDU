@@ -1,11 +1,42 @@
 @echo off
 setlocal enabledelayedexpansion
 
-call vcvarsall.bat x64 > nul
-msbuild Source\KDU.sln /p:Configuration=Release /p:Platform=x64 /t:Build /p:PlatformToolset=v145
+set "MSBUILD_EXE="
+where msbuild >nul 2>&1
+if %ERRORLEVEL% EQU 0 (
+    set "MSBUILD_EXE=msbuild"
+) else (
+    set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+    if exist "!VSWHERE!" (
+        for /f "usebackq tokens=*" %%i in (`"!VSWHERE!" -latest -products * -requires Microsoft.Component.MSBuild -find MSBuild\**\Bin\MSBuild.exe`) do (
+            set "MSBUILD_EXE=%%i"
+        )
+    )
+)
 
+if "!MSBUILD_EXE!"=="" (
+    echo [!] MSBuild not found. Install Visual Studio Build Tools or run from a Developer Command Prompt.
+    exit /b 1
+)
+
+echo [*] Building Bin2C...
+"!MSBUILD_EXE!" Source\Utils\Bin2C\Bin2C.vcxproj /m /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v145 /v:minimal
 if %ERRORLEVEL% NEQ 0 (
-    echo Build failed!
+    echo [!] Bin2C build failed!
+    exit /b %ERRORLEVEL%
+)
+
+echo [*] Generating embedded provider database...
+Source\Utils\Bin2C\output\x64\Release\Bin2C.exe -i Source\Tanikaze\data\kdu.db -oh Source\Tanikaze\kdu_db_data.h -oc Source\Tanikaze\kdu_db_data.c -a g_KduDbData -s g_KduDbSize
+if %ERRORLEVEL% NEQ 0 (
+    echo [!] Database generation failed!
+    exit /b %ERRORLEVEL%
+)
+
+echo [*] Building KDU static libraries...
+"!MSBUILD_EXE!" Source\KDU.sln /m /p:Configuration=Release /p:Platform=x64 /t:Build /p:PlatformToolset=v145 /v:minimal
+if %ERRORLEVEL% NEQ 0 (
+    echo [!] KDU build failed!
     exit /b %ERRORLEVEL%
 )
 

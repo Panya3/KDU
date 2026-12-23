@@ -26,6 +26,20 @@ jobs:
         working-directory: ./Source/Taigei
         run: msbuild Taigei.vcxproj /m /p:Platform=${{ env.PLATFORM }} /p:Configuration=${{ env.BUILD_CONFIGURATION }} /p:PlatformToolset=v145 /p:SolutionDir=..\
 
+      - name: Build Bin2C
+        working-directory: ./Source/Utils/Bin2C
+        run: msbuild Bin2C.vcxproj /m /p:Platform=${{ env.PLATFORM }} /p:Configuration=${{ env.BUILD_CONFIGURATION }} /p:PlatformToolset=v145
+
+      - name: Generate embedded provider database
+        shell: pwsh
+        run: |
+          & "Source\Utils\Bin2C\output\${{ env.PLATFORM }}\${{ env.BUILD_CONFIGURATION }}\Bin2C.exe" `
+            -i "Source\Tanikaze\data\kdu.db" `
+            -oh "Source\Tanikaze\kdu_db_data.h" `
+            -oc "Source\Tanikaze\kdu_db_data.c" `
+            -a "g_KduDbData" `
+            -s "g_KduDbSize"
+
       - name: Build Tanikaze
         working-directory: ./Source/Tanikaze
         run: msbuild Tanikaze.vcxproj /m /p:Platform=${{ env.PLATFORM }} /p:Configuration=${{ env.BUILD_CONFIGURATION }} /p:PlatformToolset=v145 /p:SolutionDir=..\

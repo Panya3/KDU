@@ -1,5 +1,7 @@
 Source/**/output
 .vs
 Source/Hamakaze/shellstager.lst
+Source/Tanikaze/kdu_db_data.c
+Source/Tanikaze/kdu_db_data.h
 bin/
 *.lib

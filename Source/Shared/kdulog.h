@@ -15,14 +15,16 @@ typedef enum _KDU_LOG_LEVEL {
     KDU_LOG_DEBUG
 } KDU_LOG_LEVEL;
 
+typedef void (*KDU_LOG_CALLBACK)(KDU_LOG_LEVEL level, const char* message);
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
 
 //
-// External logger function provided by the host application.
+// Register an optional runtime logger callback (NULL disables logging, default).
 //
-void KduLog(KDU_LOG_LEVEL level, const char* fmt, ...);
+void KDUSetLogCallback(KDU_LOG_CALLBACK callback);
 
 #if defined(__cplusplus)
 }
