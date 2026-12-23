@@ -36,9 +36,17 @@ BOOL WINAPI KDUControlDSE(
 );
 
 //
-// Disable process protection for given PID
+// Disable process protection (PPL) for given PID
 //
 BOOL WINAPI KDUDisableProcessProtection(
+    _In_ ULONG ProviderId,
+    _In_ ULONG_PTR ProcessId
+);
+
+//
+// Disable DLL signature level (-pss) for given PID
+//
+BOOL WINAPI KDUDisableProcessSignatureLevel(
     _In_ ULONG ProviderId,
     _In_ ULONG_PTR ProcessId
 );

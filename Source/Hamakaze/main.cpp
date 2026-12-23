@@ -1165,6 +1165,8 @@ UINT KDUCheckAnotherInstance()
     return 0;
 }
 
+extern "C" {
+
 BOOL WINAPI KDUControlDSE(
     _In_ ULONG ProviderId,
     _In_ ULONG DSEValue
@@ -1186,6 +1188,9 @@ BOOL WINAPI KDUDisableProcessProtection(
     _In_ ULONG_PTR ProcessId
 )
 {
+    if (!KDUValidateProcessId(ProcessId))
+        return FALSE;
+
     BOOLEAN bVBSRunning = FALSE, bHVCIRunning = FALSE, bHVCIStrict = FALSE;
     OSVERSIONINFO osv;
     RtlSecureZeroMemory(&osv, sizeof(osv));
@@ -1195,6 +1200,27 @@ BOOL WINAPI KDUDisableProcessProtection(
     supQueryVBSState(&bVBSRunning, &bHVCIRunning, &bHVCIStrict);
 
     return (KDUProcessPSObjectSwitch(bHVCIRunning, osv.dwBuildNumber, ProviderId, ProcessId, PPLProtection) != 0);
+}
+
+BOOL WINAPI KDUDisableProcessSignatureLevel(
+    _In_ ULONG ProviderId,
+    _In_ ULONG_PTR ProcessId
+)
+{
+    if (!KDUValidateProcessId(ProcessId))
+        return FALSE;
+
+    BOOLEAN bVBSRunning = FALSE, bHVCIRunning = FALSE, bHVCIStrict = FALSE;
+    OSVERSIONINFO osv;
+    RtlSecureZeroMemory(&osv, sizeof(osv));
+    osv.dwOSVersionInfoSize = sizeof(osv);
+    RtlGetVersion((PRTL_OSVERSIONINFOW)&osv);
+
+    supQueryVBSState(&bVBSRunning, &bHVCIRunning, &bHVCIStrict);
+
+    return (KDUProcessPSObjectSwitch(bHVCIRunning, osv.dwBuildNumber, ProviderId, ProcessId, SectionSigningProtection) != 0);
+}
+
 }
 
 #ifdef BUILD_KDU_EXE

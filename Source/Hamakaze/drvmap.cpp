@@ -1466,7 +1466,7 @@ BOOL KDUMapDriver(
 * Map driver raw PE buffer from memory into kernel.
 *
 */
-BOOL WINAPI KDUMapDriverFromMemory(
+extern "C" BOOL WINAPI KDUMapDriverFromMemory(
     _In_ ULONG ProviderId,
     _In_ ULONG ShellVersion,
     _In_ PVOID DriverBuffer,

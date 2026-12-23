@@ -32,6 +32,10 @@ BOOL KDUMapDriver(
     _In_ PKDU_CONTEXT Context,
     _In_ PVOID ImageBase);
 
+#if defined(__cplusplus)
+extern "C" {
+#endif
+
 BOOL WINAPI KDUMapDriverFromMemory(
     _In_ ULONG ProviderId,
     _In_ ULONG ShellVersion,
@@ -39,6 +43,10 @@ BOOL WINAPI KDUMapDriverFromMemory(
     _In_ SIZE_T DriverBufferSize,
     _In_opt_ LPCWSTR DriverObjectName,
     _In_opt_ LPCWSTR DriverRegistryPath);
+
+#if defined(__cplusplus)
+}
+#endif
 
 BOOL WINAPI KDUPagePatchCallback(
     _In_ ULONG_PTR Address,
