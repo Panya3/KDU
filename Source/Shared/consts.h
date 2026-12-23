@@ -4,9 +4,9 @@
 *
 *  TITLE:       CONSTS.H
 *
-*  VERSION:     1.50
+*  VERSION:     1.51
 *
-*  DATE:        19 Jul 2026
+*  DATE:        15 Dec 2026
 *
 *  Global consts.
 *
@@ -21,20 +21,17 @@
 
 #define KDU_VERSION_MAJOR       1
 #define KDU_VERSION_MINOR       5
-#define KDU_VERSION_REVISION    0
-#define KDU_VERSION_BUILD       2607
+#define KDU_VERSION_REVISION    1
+#define KDU_VERSION_BUILD       2612
 #define KDU_COPYRIGHT_YEAR      2026
 
 #define KDU_MIN_NTBUILDNUMBER   0x1DB1      //Windows 7 SP1
 #define KDU_MAX_NTBUILDNUMBER   0xFFFFFFFF  //Undefined
 
-#define IPC_GET_HANDLE          0x1337
-
-#define KDU_SYNC_MUTANT         0x2607
+#define KDU_SYNC_MUTANT         0x2612
 
 #define NT_REG_PREP             L"\\Registry\\Machine"
 #define DRIVER_REGKEY           L"%wS\\System\\CurrentControlSet\\Services\\%wS"
-#define WDAC_POLICY_FILE        L"\\systemroot\\system32\\CodeIntegrity\\driversipolicy.p7b"
 
 #define PROCEXP152              L"PROCEXP152"
 #define PROCEXP1627_DESC        L"Process Explorer v16"
@@ -54,6 +51,8 @@
 
 #define ZODIACON_SYSEXP_EXE     L"SysExp.exe"
 #define ZODIACON_REGEXP_EXE     L"RegExp.exe"
+
+#define POWERSHELL_EXE          L"powershell.exe"
 
 #define CPU_VENDOR_INTEL        "GenuineIntel"
 #define CPU_VENDOR_INTEL_LENGTH sizeof(CPU_VENDOR_INTEL) - sizeof(CHAR)
@@ -75,13 +74,16 @@
 #define MAX_CLASS_NAME_LEN      256
 #endif
 
+#define KDU_IPC_TIMEOUT_MS       2000
+#define KDU_SHELLCODE_TIMEOUT_MS 5000
+
 //
 // Victim providers id table
 //
-#define KDU_VICTIM_PE1627  0
-#define KDU_VICTIM_PE1702  1
-#define KDU_VICTIM_MAX     2
-#define KDU_VICTIM_DEFAULT KDU_VICTIM_PE1702
+#define KDU_VICTIM_PE1627       0
+#define KDU_VICTIM_PE1702       1
+#define KDU_VICTIM_MAX          2
+#define KDU_VICTIM_DEFAULT      KDU_VICTIM_PE1702
 
 //
 // Companion id table
@@ -173,6 +175,10 @@
 #define IDR_MATROX_MTXC9CB              164
 #define IDR_FLIR_PGRHOSTCONTROL         165
 #define IDR_LECOMA                      166
+#define IDR_ADLICE_ROOTLASER            167
+#define IDR_KONTRON_KTAPI               168
+#define IDR_HP_WKS_TOOLS                169
+#define IDR_VBOXDRV                     170
 
 //
 // Vulnerable drivers providers id
@@ -242,6 +248,10 @@
 #define KDU_PROVIDER_MATROX_MTXC9CB     62
 #define KDU_PROVIDER_FLIR_PGRHOSTCTRL   63
 #define KDU_PROVIDER_LECOMA             64
+#define KDU_PROVIDER_ADLICE_ROOTLASER   65
+#define KDU_PROVIDER_KONTRON_KTAPI      66
+#define KDU_PROVIDER_HP_WKS_TOOLS       67
+#define KDU_PROVIDER_ORACLE_VBOXDRV     68
 
 #define KDU_PROVIDER_DEFAULT KDU_PROVIDER_INTEL_NAL
 

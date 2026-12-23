@@ -4,9 +4,9 @@
 *
 *  TITLE:       TANIKAZE.H
 *
-*  VERSION:     1.50
+*  VERSION:     1.51
 *
-*  DATE:        19 Jul 2026
+*  DATE:        15 Dec 2026
 *
 *  Tanikaze helper dll (part of KDU project).
 *
@@ -1013,6 +1013,66 @@ KDU_DB_ENTRY gProvEntry[] = {
         (LPWSTR)L"LECO(R) LECOMA Device Driver",
         (LPWSTR)L"LECOMAx",
         (LPWSTR)L"LECOMA64_2"
+    },
+
+    {
+        KDU_MIN_NTBUILDNUMBER,
+        KDU_MAX_NTBUILDNUMBER,
+        IDR_ADLICE_ROOTLASER,
+        KDU_PROVIDER_ADLICE_ROOTLASER,
+        KDU_VICTIM_DEFAULT,
+        SourceBaseNone,
+        KDUPROV_FLAGS_SIGNATURE_WHQL | KDUPROV_FLAGS_PREFER_VIRTUAL,
+        KDUPROV_SC_ALL_DEFAULT,
+        NULL,
+        (LPWSTR)L"Adlice RootLaser",
+        (LPWSTR)L"RootLaser",
+        (LPWSTR)L"RootLaser"
+    },
+
+    {
+        KDU_MIN_NTBUILDNUMBER,
+        KDU_MAX_NTBUILDNUMBER,
+        IDR_KONTRON_KTAPI,
+        KDU_PROVIDER_KONTRON_KTAPI,
+        KDU_VICTIM_DEFAULT,
+        SourceBaseMapMem,
+        KDUPROV_FLAGS_PREFER_PHYSICAL | KDUPROV_FLAGS_USE_SUPERFETCH,
+        KDUPROV_SC_ALL_DEFAULT,
+        NULL,
+        (LPWSTR)L"Kontron AG",
+        (LPWSTR)L"ktapi",
+        (LPWSTR)L"ktapi"
+    },
+
+    {
+        KDU_MIN_NTBUILDNUMBER,
+        KDU_MAX_NTBUILDNUMBER,
+        IDR_HP_WKS_TOOLS,
+        KDU_PROVIDER_HP_WKS_TOOLS,
+        KDU_VICTIM_DEFAULT,
+        SourceBaseNone,
+        KDUPROV_FLAGS_SIGNATURE_WHQL | KDUPROV_FLAGS_PREFER_PHYSICAL | KDUPROV_FLAGS_USE_SUPERFETCH,
+        KDUPROV_SC_ALL_DEFAULT,
+        NULL,
+        (LPWSTR)L"HP SW TOOLS DRIVER",
+        (LPWSTR)L"hpwks",
+        (LPWSTR)L"HP_WKS_SWTOOLS_DRIVER"
+    },
+
+    {
+        KDU_MIN_NTBUILDNUMBER,
+        KDU_MAX_NTBUILDNUMBER,
+        IDR_VBOXDRV,
+        KDU_PROVIDER_ORACLE_VBOXDRV,
+        KDU_VICTIM_DEFAULT,
+        SourceBaseNone,
+        KDUPROV_FLAGS_NO_VICTIM,
+        KDUPROV_SC_V4,
+        NULL,
+        (LPWSTR)L"Oracle VirtualBox VBoxDrv driver",
+        (LPWSTR)L"VBoxDrv",
+        (LPWSTR)L"VBoxDrv"
     }
 
 };

@@ -1,12 +1,12 @@
 ﻿/*******************************************************************************
 *
-*  (C) COPYRIGHT AUTHORS, 2024 - 2025
+*  (C) COPYRIGHT AUTHORS, 2024 - 2026
 *
 *  TITLE:       PROGRAM.CS
 *
-*  VERSION:     1.00
+*  VERSION:     1.01
 *
-*  DATE:        14 Jun 2025
+*  DATE:        20 Dec 2026
 *
 *  SPC entrypoint, KDU helper module
 * 
@@ -17,11 +17,18 @@
 *
 *******************************************************************************/
 
+using SiPolicyChecker;
 using System.Xml.Serialization;
 
 class Program
 {
-    static void Main(string[] args)
+    //
+    // Program exit codes.
+    //
+    private const int ExitCodeNoMatches = 0;
+    private const int ExitCodeMatchesFound = 1;
+    private const int ExitCodeError = 2;
+    static int Main(string[] args)
     {
         string providersPath = "Providers.xml";
         string siPolicyPath = "SiPolicy.xml";
@@ -36,14 +43,24 @@ class Program
             siPolicyPath = args[1];
 
         if (args.Length == 0)
-            Console.WriteLine("Using default paths. To specify files: Program.exe [ProvidersXmlPath] [SiPolicyXmlPath]");
+        {
+            Console.WriteLine("Using default paths. To specify files: Program.exe [ProvidersXmlOrCsvPath] [SiPolicyXmlPath]");
+            Console.WriteLine("Exit codes: 0 = no matches, 1 = matches found, 2 = error.");
+        }
 
         try
         {
-            using (var fs = new FileStream(providersPath, FileMode.Open))
+            if (string.Equals(Path.GetExtension(providersPath), ".csv", StringComparison.OrdinalIgnoreCase))
             {
-                var serializer = new XmlSerializer(typeof(CProviders));
-                providers = serializer.Deserialize(fs) as CProviders;
+                providers = CProviderCSV.Load(providersPath);
+            }
+            else
+            {
+                using (var fs = new FileStream(providersPath, FileMode.Open))
+                {
+                    var serializer = new XmlSerializer(typeof(CProviders));
+                    providers = serializer.Deserialize(fs) as CProviders;
+                }
             }
 
             using (var fs = new FileStream(siPolicyPath, FileMode.Open))
@@ -54,14 +71,14 @@ class Program
 
             if (providers?.Drivers == null || policy?.FileRules?.Deny == null)
             {
-                Console.WriteLine("Error: Failed to load XML files or they contain no relevant data.");
-                return;
+                Console.WriteLine("Error: Failed to load input files or they contain no relevant data.");
+                return ExitCodeError;
             }
 
             var denyHashes = policy.FileRules.Deny
                 .Where(d => !string.IsNullOrEmpty(d.Hash))
-                .Select(d => d.Hash?.ToUpperInvariant())
-                .ToHashSet();
+                .Select(d => d.Hash!)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
             Console.WriteLine($"SiPolicy version {policy.VersionEx}");
             Console.WriteLine("==============================================================================\r\n");
@@ -89,6 +106,11 @@ class Program
                     {
                         isMatch = true;
                     }
+                    else if (!string.IsNullOrEmpty(driver.Hashes.FileSHA1) &&
+                        denyHashes.Contains(driver.Hashes.FileSHA1))
+                    {
+                        isMatch = true;
+                    }
                 }
 
                 if (isMatch)
@@ -107,12 +129,16 @@ class Program
 
             if (!matchesFound)
             {
-                Console.WriteLine("No matches found between Providers.xml and SiPolicy.xml deny rules.");
+                Console.WriteLine("No matches found between the provider data and SiPolicy.xml deny rules.");
+                return ExitCodeNoMatches;
             }
+
+            return ExitCodeMatchesFound;
         }
         catch (Exception ex)
         {
             Console.WriteLine($"Error processing files: {ex.Message}");
+            return ExitCodeError;
         }
     }
 }

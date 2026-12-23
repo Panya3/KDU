@@ -48,6 +48,7 @@ INT main(
         }
         else if ((_stricmp(argv[i], "-oc") == 0 || _stricmp(argv[i], "--out-c") == 0) && i + 1 < argc) {
             cPath = argv[++i];
+            headerOnly = FALSE;
         }
         else if ((_stricmp(argv[i], "-a") == 0 || _stricmp(argv[i], "--array-name") == 0) && i + 1 < argc) {
             arrayName = argv[++i];

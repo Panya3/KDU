@@ -4,9 +4,9 @@
 *
 *  TITLE:       SUP.H
 *
-*  VERSION:     1.50
+*  VERSION:     1.51
 *
-*  DATE:        22 Jul 2026
+*  DATE:        14 Dec 2026
 *
 *  Support routines header file.
 *
@@ -70,6 +70,8 @@ typedef NTSTATUS(CALLBACK* pfnLoadDriverCallback)(
 #define supQueryObjectInformation ntsupQueryObjectInformation
 #define supEnumSystemObjects ntsupEnumSystemObjects
 #define supFindModuleEntryByAddress ntsupFindModuleEntryByAddress
+#define supVirtualLock ntsupVirtualLock
+#define supVirtualUnlock ntsupVirtualUnlock
 
 #ifdef VERBOSE_FUNCTION_LOG
 #define FUNCTION_ENTER_MSG(lpFunctionName) printf_s("[>] Entering %s\r\n", lpFunctionName)
@@ -186,7 +188,7 @@ NTSTATUS supUnloadDriver(
 NTSTATUS supOpenDriverEx(
     _In_ LPCWSTR DriverName,
     _In_ ACCESS_MASK DesiredAccess,
-    _Out_opt_ PHANDLE DeviceHandle);
+    _Out_ PHANDLE DeviceHandle);
 
 NTSTATUS supOpenDriver(
     _In_ LPCWSTR DriverName,
@@ -204,7 +206,7 @@ ULONG_PTR supGetNtOsBase(
     VOID);
 
 PBYTE supReadFileToBuffer(
-    _In_ LPWSTR lpFileName,
+    _In_ LPCWSTR lpFileName,
     _Inout_opt_ LPDWORD lpBufferSize);
 
 ULONG_PTR supGetProcAddress(
@@ -212,10 +214,15 @@ ULONG_PTR supGetProcAddress(
     _In_ ULONG_PTR KernelImage,
     _In_ LPCSTR FunctionName);
 
-VOID supResolveKernelImport(
+BOOL supResolveKernelImport(
     _In_ ULONG_PTR Image,
     _In_ ULONG_PTR KernelImage,
     _In_ ULONG_PTR KernelBase);
+
+BOOL supValidateImageLayout(
+    _In_ PBYTE RawFile,
+    _In_ ULONG DataSize,
+    _Out_ PULONG SizeOfImage);
 
 BOOL supQueryObjectFromHandle(
     _In_ HANDLE hOject,

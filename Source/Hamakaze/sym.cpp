@@ -4,9 +4,9 @@
 *
 *  TITLE:       SYM.CPP
 *
-*  VERSION:     1.46
+*  VERSION:     1.51
 *
-*  DATE:        12 Feb 2026
+*  DATE:        14 Dec 2026
 *
 *  Program symbols support routines.
 *
@@ -48,10 +48,15 @@ typedef BOOL(WINAPI* pfnSymFromName)(
     _In_ PCSTR Name,
     _Inout_ PSYMBOL_INFO Symbol);
 
+typedef BOOL(WINAPI* pfnSymUnloadModule64)(
+    _In_ HANDLE hProcess,
+    _In_ DWORD64 BaseOfDll);
+
 pfnSymSetOptions SymSetOptionsProto;
 pfnSymInitialize SymInitializeProto;
 pfnSymLoadModuleEx SymLoadModuleExProto;
 pfnSymFromName SymFromNameProto;
+pfnSymUnloadModule64 SymUnloadModule64Proto;
 
 /*
 * symLoadImageSymbols
@@ -111,13 +116,13 @@ BOOL symLookupAddressBySymbol(
 
     if (g_symInitialized) {
 
-        symSize = sizeof(SYMBOL_INFO);
+        symSize = sizeof(SYMBOL_INFO) + (MAX_SYM_NAME * sizeof(CHAR));
 
         symbolInfo = (PSYMBOL_INFO)supHeapAlloc(symSize);
         if (symbolInfo) {
 
             symbolInfo->SizeOfStruct = sizeof(SYMBOL_INFO);
-            symbolInfo->MaxNameLen = 0;
+            symbolInfo->MaxNameLen = MAX_SYM_NAME;
 
             bResult = SymFromNameProto(
                 NtCurrentProcess(),
@@ -145,6 +150,8 @@ BOOL symLookupAddressBySymbol(
     return bResult;
 }
 
+#define SYMSRV_SUFFIX 16 // "\symsrv.dll" + terminator
+
 /*
 * symInit
 *
@@ -157,6 +164,7 @@ BOOL symInit()
 {
     DWORD cch;
     BOOL bInitSuccess = FALSE;
+    WCHAR szFileName[MAX_PATH * 2];
 
     if (g_symInitialized)
         return TRUE;
@@ -164,12 +172,11 @@ BOOL symInit()
     SetDllDirectory(NULL);
 
     do {
-        WCHAR szFileName[MAX_PATH * 2];
 
         RtlSecureZeroMemory(&szFileName, sizeof(szFileName));
 
-        cch = GetCurrentDirectory(MAX_PATH, szFileName);
-        if (cch == 0 || cch > MAX_PATH) {
+        cch = GetCurrentDirectory((MAX_PATH * 2) - SYMSRV_SUFFIX, szFileName);
+        if (cch == 0 || cch >= (MAX_PATH * 2) - SYMSRV_SUFFIX) {
             supShowWin32Error("[!] Cannot query current directory", GetLastError());
             break;
         }
@@ -206,6 +213,7 @@ BOOL symInit()
 
         SymLoadModuleExProto = (pfnSymLoadModuleEx)GetProcAddress(g_hDbgHelp, "SymLoadModuleExW");
         SymFromNameProto = (pfnSymFromName)GetProcAddress(g_hDbgHelp, "SymFromName");
+        SymUnloadModule64Proto = (pfnSymUnloadModule64)GetProcAddress(g_hDbgHelp, "SymUnloadModule64"); //optional
 
         if (SymSetOptionsProto == NULL ||
             SymInitializeProto == NULL ||
@@ -273,4 +281,27 @@ BOOL symInit()
     }
 
     return bInitSuccess;
+}
+
+/*
+* symUnloadImageSymbols
+*
+* Purpose:
+*
+* SymUnloadModule64 wrapper.
+*
+* Must be called for every module registered by symLoadImageSymbols
+* before the underlying image memory is released.
+*
+*/
+BOOL symUnloadImageSymbols(
+    _In_ PVOID ImageBase)
+{
+    if (g_symInitialized && SymUnloadModule64Proto) {
+
+        return (FALSE != SymUnloadModule64Proto(NtCurrentProcess(),
+            (DWORD64)ImageBase));
+    }
+
+    return FALSE;
 }

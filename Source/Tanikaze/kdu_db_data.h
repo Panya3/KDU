@@ -8,7 +8,7 @@
 extern "C" {
 #endif
 
-extern const unsigned char g_KduDbData[2031769];
+extern const unsigned char g_KduDbData[2141020];
 extern const ULONG g_KduDbSize;
 
 #if defined(__cplusplus)

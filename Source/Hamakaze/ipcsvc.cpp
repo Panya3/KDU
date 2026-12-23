@@ -4,9 +4,9 @@
 *
 *  TITLE:       IPCSVC.CPP
 *
-*  VERSION:     1.46
+*  VERSION:     1.51
 *
-*  DATE:        12 Feb 2026
+*  DATE:        14 Dec 2026
 *
 *  Inter-process communication, simplified ALPC server.
 *
@@ -210,6 +210,9 @@ DWORD WINAPI IpcPortThreadWorker(
 
         case LPC_REQUEST:
 
+            if (lpcRxMsg.Header.u1.s1.DataLength < sizeof(KDU_MSG))
+                break;
+
             pMsg = (PKDU_MSG)&lpcRxMsg.Data[0];
             __try {
                 serverParams->OnReceive((CLIENT_ID*)&lpcRxMsg.Header.ClientId,
@@ -295,7 +298,7 @@ BOOL IpcStopApiServer(
         return FALSE;
     }
 
-    if (WaitForSingleObject(params->ServerHandle, 2000) == WAIT_TIMEOUT)
+    if (WaitForSingleObject(params->ServerHandle, KDU_IPC_TIMEOUT_MS) == WAIT_TIMEOUT)
         TerminateThread(params->ServerHandle, 0);
 
     CloseHandle(params->ServerHandle);
